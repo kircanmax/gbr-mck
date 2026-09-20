@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+  >
+
+  <meta name="theme-color" content="#0d2a4b">
+
+  <title>ГБР МЦК</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+
+  <header class="top-header">
+
+    <div class="brand">
+      <div class="logo">◔</div>
+
+      <div>
+        <h1>ГБР МЦК</h1>
+        <p>Твой график всегда под рукой</p>
+      </div>
+    </div>
+
+    <button class="icon-button" id="settingsBtn">
+      ⚙
+    </button>
+
+  </header>
+
+
+  <section class="shift-switcher">
+
+    <button class="shift-btn" data-shift="1">1</button>
+    <button class="shift-btn active" data-shift="2">2</button>
+    <button class="shift-btn" data-shift="3">3</button>
+    <button class="shift-btn" data-shift="4">4</button>
+
+  </section>
+
+
+  <main class="calendar-card">
+
+    <div class="month-header">
+
+      <button class="month-arrow" id="prevMonth">
+        ‹
+      </button>
+
+      <button class="month-title" id="monthTitle">
+        Сентябрь 2026
+      </button>
+
+      <button class="month-arrow" id="nextMonth">
+        ›
+      </button>
+
+    </div>
+
+
+    <div class="weekdays">
+      <span>Пн</span>
+      <span>Вт</span>
+      <span>Ср</span>
+      <span>Чт</span>
+      <span>Пт</span>
+      <span class="weekend">Сб</span>
+      <span class="weekend">Вс</span>
+    </div>
+
+
+    <div class="calendar-grid" id="calendarGrid"></div>
+
+
+    <div class="legend">
+
+      <div>
+        <span class="legend-dot work"></span>
+        Рабочий день
+      </div>
+
+      <div>
+        <span class="legend-dot today-dot"></span>
+        Сегодня
+      </div>
+
+      <div>
+        <span class="legend-dot vacation-dot"></span>
+        Отпуск
+      </div>
+
+    </div>
+
+  </main>
+
+
+  <section class="day-info">
+
+    <div class="day-info-top">
+
+      <div>
+        <h2 id="selectedDateTitle">
+          Выберите дату
+        </h2>
+
+        <div
+          class="shift-badge"
+          id="selectedShiftBadge"
+        >
+        </div>
+      </div>
+
+      <span
+        class="today-label"
+        id="todayLabel"
+      >
+        Сегодня
+      </span>
+
+    </div>
+
+
+    <p id="selectedDateDescription">
+      Нажмите на день в календаре
+    </p>
+
+    <p
+      class="comment-preview"
+      id="commentPreview"
+    ></p>
+
+
+    <button
+      class="primary-button"
+      id="editDayBtn"
+      disabled
+    >
+      + Изменить день
+    </button>
+
+  </section>
+
+
+  <section class="quick-actions">
+
+    <button
+      class="quick-button"
+      id="vacationBtn"
+    >
+      🏝 Отпуск на период
+    </button>
+
+    <button
+      class="quick-button"
+      id="todayBtn"
+    >
+      📅 Сегодня
+    </button>
+
+  </section>
+
+
+  <nav class="bottom-nav">
+
+    <button class="nav-item active">
+      <span>▣</span>
+      График
+    </button>
+
+    <button class="nav-item" id="listBtn">
+      <span>☷</span>
+      Список
+    </button>
+
+    <button class="nav-item" id="statsBtn">
+      <span>▥</span>
+      Статистика
+    </button>
+
+    <button class="nav-item" id="moreBtn">
+      <span>•••</span>
+      Ещё
+    </button>
+
+  </nav>
+
+</div>
+
+
+<div class="modal hidden" id="datePickerModal">
+
+  <div class="modal-box small-modal">
+
+    <div class="modal-header">
+      <h2>Перейти к дате</h2>
+
+      <button
+        class="close-modal"
+        data-close="datePickerModal"
+      >
+        ×
+      </button>
+    </div>
+
+
+    <label>
+      Месяц
+
+      <select id="monthSelect">
+        <option value="0">Январь</option>
+        <option value="1">Февраль</option>
+        <option value="2">Март</option>
+        <option value="3">Апрель</option>
+        <option value="4">Май</option>
+        <option value="5">Июнь</option>
+        <option value="6">Июль</option>
+        <option value="7">Август</option>
+        <option value="8">Сентябрь</option>
+        <option value="9">Октябрь</option>
+        <option value="10">Ноябрь</option>
+        <option value="11">Декабрь</option>
+      </select>
+    </label>
+
+
+    <label>
+      Год
+      <input
+        type="number"
+        id="yearInput"
+        min="1900"
+        max="2200"
+      >
+    </label>
+
+
+    <button
+      class="primary-button"
+      id="goToDateBtn"
+    >
+      Показать
+    </button>
+
+  </div>
+
+</div>
+
+
+<div class="modal hidden" id="editDayModal">
+
+  <div class="modal-box">
+
+    <div class="modal-header">
+
+      <div>
+        <h2>День</h2>
+        <p id="editDateLabel"></p>
+      </div>
+
+      <button
+        class="close-modal"
+        data-close="editDayModal"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+    <div class="status-list">
+
+      <button data-status="off">
+        🏠
+        <span>
+          <b>Выходной</b>
+          <small>Не работать в этот день</small>
+        </span>
+      </button>
+
+      <button data-status="short">
+        ⏱
+        <span>
+          <b>Короткая смена</b>
+          <small>Сокращённый рабочий день</small>
+        </span>
+      </button>
+
+      <button data-status="extra">
+        ➕
+        <span>
+          <b>Дополнительная смена</b>
+          <small>Добавить рабочий день</small>
+        </span>
+      </button>
+
+      <button data-status="vacation">
+        🏝
+        <span>
+          <b>Отпуск</b>
+          <small>Отметить этот день отпуском</small>
+        </span>
+      </button>
+
+      <button data-status="sick">
+        ✚
+        <span>
+          <b>Больничный</b>
+          <small>Отметить больничный</small>
+        </span>
+      </button>
+
+      <button data-status="custom">
+        ●
+        <span>
+          <b>Своя отметка</b>
+          <small>Произвольное событие</small>
+        </span>
+      </button>
+
+    </div>
+
+
+    <label>
+      Комментарий
+
+      <textarea
+        id="dayComment"
+        placeholder="Например: поменялся с коллегой"
+      ></textarea>
+    </label>
+
+
+    <button
+      class="primary-button"
+      id="saveDayBtn"
+    >
+      Сохранить
+    </button>
+
+
+    <button
+      class="danger-button"
+      id="resetDayBtn"
+    >
+      Удалить личное изменение
+    </button>
+
+  </div>
+
+</div>
+
+
+<div class="modal hidden" id="vacationModal">
+
+  <div class="modal-box">
+
+    <div class="modal-header">
+
+      <div>
+        <h2>🏝 Отпуск на период</h2>
+        <p>Добавьте или удалите отпуск сразу за несколько дней</p>
+      </div>
+
+      <button
+        class="close-modal"
+        data-close="vacationModal"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+    <label>
+      Дата начала
+
+      <input
+        type="date"
+        id="vacationStart"
+      >
+    </label>
+
+
+    <label>
+      Дата окончания
+
+      <input
+        type="date"
+        id="vacationEnd"
+      >
+    </label>
+
+
+    <div
+      class="period-info"
+      id="vacationDaysInfo"
+    >
+      Выберите даты
+    </div>
+
+
+    <label>
+      Комментарий
+
+      <textarea
+        id="vacationComment"
+        placeholder="Например: основной отпуск"
+      ></textarea>
+    </label>
+
+
+    <button
+      class="primary-button"
+      id="applyVacationBtn"
+    >
+      Добавить отпуск за период
+    </button>
+
+
+    <button
+      class="danger-button"
+      id="removeVacationBtn"
+    >
+      Удалить отпуск за период
+    </button>
+
+  </div>
+
+</div>
+
+
+<div class="modal hidden" id="settingsModal">
+
+  <div class="modal-box">
+
+    <div class="modal-header">
+
+      <h2>Настройки</h2>
+
+      <button
+        class="close-modal"
+        data-close="settingsModal"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+    <div class="settings-block">
+
+      <h3>Базовый график</h3>
+
+      <p>
+        19 сентября 2026 — II смена
+      </p>
+
+      <p>
+        Далее:
+        II → I → IV → III
+      </p>
+
+    </div>
+
+
+    <div class="settings-block">
+
+      <h3>Моя смена</h3>
+
+      <p id="settingsShiftText">
+        II смена
+      </p>
+
+    </div>
+
+
+    <div class="settings-block">
+
+      <h3>Уведомления</h3>
+
+      <label class="toggle-row">
+
+        <span>
+          Напоминать о смене
+        </span>
+
+        <input
+          type="checkbox"
+          id="notificationToggle"
+        >
+
+      </label>
+
+      <small>
+        Подготовлено для будущего подключения уведомлений MAX.
+      </small>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+</body>
+</html>
