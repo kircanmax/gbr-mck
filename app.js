@@ -1,3 +1,50 @@
+/* =========================================================
+   MAX BRIDGE
+========================================================= */
+
+const maxApp =
+  window.WebApp || null;
+
+
+const maxUser =
+  maxApp?.initDataUnsafe?.user || null;
+
+
+console.log(
+  "MAX Bridge:",
+  maxApp
+);
+
+
+if (maxApp) {
+
+  console.log(
+    "MAX platform:",
+    maxApp.platform
+  );
+
+  console.log(
+    "MAX version:",
+    maxApp.version
+  );
+
+  console.log(
+    "MAX device:",
+    maxApp.deviceName
+  );
+
+  console.log(
+    "MAX user:",
+    maxUser
+  );
+
+}
+
+
+/* =========================================================
+   ОСНОВНЫЕ ДАННЫЕ
+========================================================= */
+
 const monthNames = [
   "Январь",
   "Февраль",
@@ -38,6 +85,15 @@ const shiftRoman = {
 };
 
 
+/*
+  Базовый график:
+
+  19.09.2026 = II смена
+  20.09.2026 = I смена
+  21.09.2026 = IV смена
+  22.09.2026 = III смена
+*/
+
 const shiftCycle = [
   2,
   1,
@@ -65,7 +121,7 @@ let selectedShift =
   ) || 2;
 
 
-let currentDate =
+const currentDate =
   new Date();
 
 
@@ -77,9 +133,12 @@ let currentYear =
   currentDate.getFullYear();
 
 
-let selectedDate = null;
+let selectedDate =
+  null;
 
-let selectedEditStatus = null;
+
+let selectedEditStatus =
+  null;
 
 
 let edits =
@@ -89,6 +148,10 @@ let edits =
     ) || "{}"
   );
 
+
+/* =========================================================
+   ЭЛЕМЕНТЫ
+========================================================= */
 
 const calendarGrid =
   document.getElementById(
@@ -138,6 +201,77 @@ const editDayBtn =
   );
 
 
+/* =========================================================
+   MAX STATUS
+========================================================= */
+
+function renderMaxStatus() {
+
+  const status =
+    document.getElementById(
+      "maxStatus"
+    );
+
+
+  const userText =
+    document.getElementById(
+      "maxUser"
+    );
+
+
+  if (!maxApp) {
+
+    status.textContent =
+      "Открыто вне MAX";
+
+
+    userText.textContent =
+      "MAX Bridge недоступен";
+
+    return;
+
+  }
+
+
+  status.textContent =
+    "Подключено к MAX · " +
+    (
+      maxApp.platform ||
+      "неизвестная платформа"
+    );
+
+
+  if (maxUser) {
+
+    const name =
+      [
+        maxUser.first_name,
+        maxUser.last_name
+      ]
+      .filter(Boolean)
+      .join(" ");
+
+
+    userText.textContent =
+      name
+        ? "Пользователь: " + name
+        : "Пользователь MAX подключён";
+
+  }
+  else {
+
+    userText.textContent =
+      "MAX подключён, данные пользователя не переданы";
+
+  }
+
+}
+
+
+/* =========================================================
+   ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+========================================================= */
+
 function pad(value) {
 
   return String(value)
@@ -181,6 +315,7 @@ function daysBetween(
   const a =
     normalizeDate(dateA);
 
+
   const b =
     normalizeDate(dateB);
 
@@ -197,6 +332,10 @@ function daysBetween(
 
 }
 
+
+/* =========================================================
+   РАСЧЁТ СМЕН
+========================================================= */
 
 function getShiftForDate(date) {
 
@@ -221,6 +360,10 @@ function getShiftForDate(date) {
 }
 
 
+/* =========================================================
+   СЕГОДНЯ
+========================================================= */
+
 function isToday(date) {
 
   const now =
@@ -241,6 +384,10 @@ function isToday(date) {
 }
 
 
+/* =========================================================
+   ФОРМАТ ДАТЫ
+========================================================= */
+
 function formatDateLong(date) {
 
   return (
@@ -255,6 +402,10 @@ function formatDateLong(date) {
 
 }
 
+
+/* =========================================================
+   ПРАВКИ
+========================================================= */
 
 function getEdit(date) {
 
@@ -276,6 +427,10 @@ function saveEdits() {
 
 }
 
+
+/* =========================================================
+   СТАТУСЫ
+========================================================= */
 
 function getStatusText(status) {
 
@@ -306,6 +461,10 @@ function getStatusText(status) {
 
 }
 
+
+/* =========================================================
+   КНОПКИ СМЕН
+========================================================= */
 
 function renderShiftButtons() {
 
@@ -346,6 +505,10 @@ function renderShiftButtons() {
 
 }
 
+
+/* =========================================================
+   КАЛЕНДАРЬ
+========================================================= */
 
 function renderCalendar() {
 
@@ -561,6 +724,10 @@ function renderCalendar() {
 }
 
 
+/* =========================================================
+   ВЫБРАННЫЙ ДЕНЬ
+========================================================= */
+
 function renderSelectedDate() {
 
   if (!selectedDate) {
@@ -708,6 +875,10 @@ function renderSelectedDate() {
 }
 
 
+/* =========================================================
+   ВЫБОР СМЕНЫ
+========================================================= */
+
 document
   .querySelectorAll(
     ".shift-btn"
@@ -742,6 +913,10 @@ document
   );
 
 
+/* =========================================================
+   МЕСЯЦЫ
+========================================================= */
+
 document
   .getElementById(
     "prevMonth"
@@ -758,6 +933,7 @@ document
       ) {
 
         currentMonth = 11;
+
         currentYear--;
 
       }
@@ -785,6 +961,7 @@ document
       ) {
 
         currentMonth = 0;
+
         currentYear++;
 
       }
@@ -863,6 +1040,10 @@ document
   );
 
 
+/* =========================================================
+   СЕГОДНЯ
+========================================================= */
+
 document
   .getElementById(
     "todayBtn"
@@ -894,6 +1075,10 @@ document
     }
   );
 
+
+/* =========================================================
+   МОДАЛЬНЫЕ ОКНА
+========================================================= */
 
 function openModal(id) {
 
@@ -953,7 +1138,8 @@ document
             modal
           ) {
 
-            modal.classList
+            modal
+              .classList
               .add("hidden");
 
           }
@@ -964,6 +1150,10 @@ document
     }
   );
 
+
+/* =========================================================
+   РЕДАКТИРОВАНИЕ ДНЯ
+========================================================= */
 
 editDayBtn.addEventListener(
   "click",
@@ -1008,10 +1198,9 @@ editDayBtn.addEventListener(
 
 
       const activeButton =
-        document
-          .querySelector(
-            `[data-status="${edit.status}"]`
-          );
+        document.querySelector(
+          `[data-status="${edit.status}"]`
+        );
 
 
       if (activeButton) {
@@ -1210,6 +1399,10 @@ document
   );
 
 
+/* =========================================================
+   ОТПУСК
+========================================================= */
+
 document
   .getElementById(
     "vacationBtn"
@@ -1218,7 +1411,7 @@ document
     "click",
     () => {
 
-      let startDate =
+      const startDate =
         selectedDate
           ? new Date(
               selectedDate
@@ -1281,23 +1474,19 @@ const vacationEnd =
   );
 
 
-vacationStart
-  .addEventListener(
-    "change",
-    updateVacationDaysInfo
-  );
+vacationStart.addEventListener(
+  "change",
+  updateVacationDaysInfo
+);
 
 
-vacationEnd
-  .addEventListener(
-    "change",
-    updateVacationDaysInfo
-  );
+vacationEnd.addEventListener(
+  "change",
+  updateVacationDaysInfo
+);
 
 
-function parseInputDate(
-  value
-) {
+function parseInputDate(value) {
 
   if (!value) {
     return null;
@@ -1333,10 +1522,9 @@ function updateVacationDaysInfo() {
 
 
   const info =
-    document
-      .getElementById(
-        "vacationDaysInfo"
-      );
+    document.getElementById(
+      "vacationDaysInfo"
+    );
 
 
   if (
@@ -1385,6 +1573,10 @@ function updateVacationDaysInfo() {
 
 }
 
+
+/* =========================================================
+   ДОБАВИТЬ ОТПУСК
+========================================================= */
 
 document
   .getElementById(
@@ -1503,6 +1695,10 @@ document
   );
 
 
+/* =========================================================
+   УДАЛИТЬ ОТПУСК ЗА ПЕРИОД
+========================================================= */
+
 document
   .getElementById(
     "removeVacationBtn"
@@ -1529,7 +1725,7 @@ document
       ) {
 
         alert(
-          "Выберите период, за который нужно убрать отпуск"
+          "Выберите период"
         );
 
         return;
@@ -1554,7 +1750,8 @@ document
         new Date(start);
 
 
-      let removedCount = 0;
+      let removedCount =
+        0;
 
 
       while (
@@ -1635,6 +1832,10 @@ document
   );
 
 
+/* =========================================================
+   НАСТРОЙКИ
+========================================================= */
+
 document
   .getElementById(
     "settingsBtn"
@@ -1642,6 +1843,8 @@ document
   .addEventListener(
     "click",
     () => {
+
+      renderMaxStatus();
 
       openModal(
         "settingsModal"
@@ -1676,6 +1879,10 @@ notificationToggle
     }
   );
 
+
+/* =========================================================
+   ВРЕМЕННЫЕ КНОПКИ
+========================================================= */
 
 document
   .getElementById(
@@ -1717,6 +1924,8 @@ document
     "click",
     () => {
 
+      renderMaxStatus();
+
       openModal(
         "settingsModal"
       );
@@ -1725,7 +1934,13 @@ document
   );
 
 
+/* =========================================================
+   ЗАПУСК
+========================================================= */
+
 function init() {
+
+  renderMaxStatus();
 
   renderCalendar();
 

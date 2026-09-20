@@ -137,11 +137,12 @@ button {
 
 
 /* =========================
-   КНОПКИ СМЕН
+   СМЕНЫ
 ========================= */
 
 .shift-switcher {
   display: grid;
+
   grid-template-columns:
     repeat(4, 1fr);
 
@@ -233,6 +234,7 @@ button {
       0 0 8px
       rgba(255,30,50,.35);
   }
+
 }
 
 
@@ -241,8 +243,6 @@ button {
 ========================= */
 
 .calendar-card {
-  margin-top: 0;
-
   background:
     rgba(255,255,255,.96);
 
@@ -411,9 +411,6 @@ button {
 
   font-weight: 700;
 }
-
-
-/* ОТПУСК — ЯРКО ОТЛИЧАЕТСЯ ОТ РАБОЧЕЙ СМЕНЫ */
 
 .day-cell.status-vacation {
   background: #ffd86b;
