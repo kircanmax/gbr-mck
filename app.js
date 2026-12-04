@@ -392,6 +392,7 @@ function saveEdits() {
     JSON.stringify(edits)
   );
   queueReminderSync();
+  window.planerkaChatCalendarChanged?.();
 
 }
 
@@ -805,6 +806,7 @@ settingsShift.addEventListener("change", () => {
   selectedShift = shift;
   localStorage.setItem("gbrSelectedShift", selectedShift);
   queueReminderSync();
+  window.planerkaChatCalendarChanged?.();
   renderCalendar();
   renderSelectedDate();
 });
