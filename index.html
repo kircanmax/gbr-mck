@@ -8,6 +8,7 @@
     content="width=device-width, initial-scale=1.0, viewport-fit=cover"
   >
 
+  <meta name="planerka-reminder-endpoint" content="https://d5djn6sd3pnt66o02mpd.avjje9e3.apigw.yandexcloud.net/reminders">
   <meta name="theme-color" content="#0d2a4b">
 
   <title>Планёрка</title>
@@ -523,9 +524,9 @@
 
       </label>
 
-      <small>
-        Настройку настоящих уведомлений через бота добавим следующим этапом.
-      </small>
+      <small id="reminderStatus" role="status">Уведомления пока не подключены.</small>
+      <button type="button" class="primary-button" id="reminderConnect" hidden>Проверить подключение в MAX</button>
+      <button type="button" class="primary-button" id="reminderTest" hidden>Прислать тестовое сообщение в MAX</button>
 
     </div>
 
@@ -538,7 +539,7 @@
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 
 <!-- Наше приложение -->
-<script src="app.js?v=20261204-3"></script>
+<script src="app.js?v=20261204-4"></script>
 
 </body>
 </html>

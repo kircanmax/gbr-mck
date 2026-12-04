@@ -10,37 +10,6 @@ const maxUser =
   maxApp?.initDataUnsafe?.user || null;
 
 
-console.log(
-  "MAX Bridge:",
-  maxApp
-);
-
-
-if (maxApp) {
-
-  console.log(
-    "MAX platform:",
-    maxApp.platform
-  );
-
-  console.log(
-    "MAX version:",
-    maxApp.version
-  );
-
-  console.log(
-    "MAX device:",
-    maxApp.deviceName
-  );
-
-  console.log(
-    "MAX user:",
-    maxUser
-  );
-
-}
-
-
 /* =========================================================
    ОСНОВНЫЕ ДАННЫЕ
 ========================================================= */
@@ -422,6 +391,7 @@ function saveEdits() {
     "gbrEdits",
     JSON.stringify(edits)
   );
+  queueReminderSync();
 
 }
 
@@ -834,6 +804,7 @@ settingsShift.addEventListener("change", () => {
   if (![1, 2, 3, 4].includes(shift)) return;
   selectedShift = shift;
   localStorage.setItem("gbrSelectedShift", selectedShift);
+  queueReminderSync();
   renderCalendar();
   renderSelectedDate();
 });
@@ -1867,30 +1838,113 @@ document
   );
 
 
-const notificationToggle =
-  document.getElementById(
-    "notificationToggle"
-  );
+const notificationToggle = document.getElementById("notificationToggle");
+const reminderStatus = document.getElementById("reminderStatus");
+const reminderTest = document.getElementById("reminderTest");
+const reminderConnect = document.getElementById("reminderConnect");
+const reminderEndpoint = document.querySelector('meta[name="planerka-reminder-endpoint"]').content;
+const knownReminderStatuses = new Set(["work", "short", "extra", "vacation", "blank", "off", "sick", "custom"]);
+let reminderIdentity = null;
+let reminderEnabled = false;
+let reminderQueue = Promise.resolve();
+const pendingReminderSync = "gbrReminderPending";
+notificationToggle.disabled = true;
 
+async function reminderRequest(op, data = {}) {
+  const initData = maxApp?.initData;
+  if (typeof initData !== "string" || !initData) throw new Error("not-max");
+  const url = new URL(reminderEndpoint);
+  if (url.origin !== "https://d5djn6sd3pnt66o02mpd.avjje9e3.apigw.yandexcloud.net" || url.pathname !== "/reminders") throw new Error("invalid-endpoint");
+  url.searchParams.set("op",op);
+  const response = await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({...data,initData}),signal:AbortSignal.timeout(15000),redirect:"error",credentials:"omit"});
+  if(!response.ok) throw Object.assign(new Error("not-saved"),{status:response.status});
+  return response.json();
+}
 
-notificationToggle.checked =
-  localStorage.getItem(
-    "gbrNotifications"
-  ) === "true";
+function reminderDetails(enabled) {
+  if(!enabled)return {enabled:false};
+  const statusByDate = Object.fromEntries(Object.entries(edits).filter(([date, mark])=>
+    /^\d{4}-\d{2}-\d{2}$/.test(date) && knownReminderStatuses.has(mark?.status)
+  ).map(([date,mark])=>[date,mark.status]));
+  return {enabled:true,shift:selectedShift,statusByDate};
+}
 
-
-notificationToggle
-  .addEventListener(
-    "change",
-    () => {
-
-      localStorage.setItem(
-        "gbrNotifications",
-        notificationToggle.checked
-      );
-
+function queueReminderSync() {
+  if (!reminderEnabled || reminderIdentity?.id !== localStorage.getItem("gbrReminderOwner")) return;
+  localStorage.setItem(pendingReminderSync,reminderIdentity.id);
+  reminderQueue = reminderQueue.catch(()=>{}).then(async()=>{
+    if(!reminderEnabled)return;
+    try {
+      await reminderRequest("preferences",reminderDetails(true));
+      localStorage.removeItem(pendingReminderSync);
+      reminderStatus.textContent = "Напоминания в MAX включены в 20:00 МСК.";
+    } catch {
+      reminderStatus.textContent = "Настройки сохранены на телефоне. График напоминаний не обновился. Открой «Планёрку» заново в MAX.";
     }
-  );
+  });
+}
+
+async function setupReminders() {
+  if (!reminderEndpoint || !maxApp?.initData) return;
+  reminderConnect.disabled = true;
+  try {
+    reminderIdentity = await reminderRequest("whoami");
+    if (!reminderIdentity.pilot) {
+      reminderStatus.textContent = "Пилот пока недоступен. Твой ID в MAX: " + reminderIdentity.id;
+      return;
+    }
+    reminderEnabled = reminderIdentity.enabled === true;
+    notificationToggle.checked = reminderEnabled;
+    notificationToggle.disabled = false;
+    reminderConnect.hidden = true;
+    reminderTest.hidden = false;
+    if (reminderEnabled && reminderIdentity.id === localStorage.getItem("gbrReminderOwner")) {
+      reminderStatus.textContent = "Напоминания в MAX включены в 20:00 МСК.";
+      if (localStorage.getItem(pendingReminderSync) === reminderIdentity.id) queueReminderSync();
+    }
+    else reminderStatus.textContent = reminderEnabled
+      ? "Напоминания уже включены с другого устройства."
+      : "Включи, чтобы получать напоминания в MAX в 20:00 МСК.";
+  } catch {
+    reminderStatus.textContent = "Не удалось проверить напоминания. Открой «Планёрку» заново в MAX.";
+  } finally { reminderConnect.disabled = false; }
+}
+reminderConnect.hidden = !reminderEndpoint || !maxApp?.initData;
+reminderConnect.addEventListener("click", setupReminders);
+
+notificationToggle.addEventListener("change", async () => {
+  const enabled = notificationToggle.checked;
+  notificationToggle.disabled = true;
+  reminderQueue = reminderQueue.catch(()=>{}).then(async()=>{
+    try {
+      const confirmed = await reminderRequest("preferences",reminderDetails(enabled));
+      if (confirmed.enabled !== enabled) throw new Error("not-saved");
+      reminderEnabled = enabled;
+      if (enabled) localStorage.setItem("gbrReminderOwner",reminderIdentity.id);
+      else localStorage.removeItem("gbrReminderOwner");
+      localStorage.removeItem(pendingReminderSync);
+      reminderStatus.textContent = enabled
+        ? "Напоминания в MAX включены в 20:00 МСК."
+        : "Напоминания выключены.";
+    } catch {
+      notificationToggle.checked = reminderEnabled;
+      reminderStatus.textContent = "Не удалось изменить настройку. Открой «Планёрку» заново в MAX.";
+    } finally { notificationToggle.disabled = false; }
+  });
+});
+
+reminderTest.addEventListener("click", async()=>{
+  reminderTest.disabled = true;
+  try {
+    await reminderRequest("test");
+    reminderStatus.textContent = "Тест отправлен. Проверь личный чат с ботом MAX.";
+  } catch (e) {
+    reminderStatus.textContent = e.status===409
+      ? "Тест уже запрашивали сегодня. Проверь личный чат с ботом MAX."
+      : "Отправку теста не удалось подтвердить.";
+  } finally { reminderTest.disabled = false; }
+});
 
 
 /* =========================================================
@@ -1954,6 +2008,7 @@ document
 function init() {
 
   renderMaxStatus();
+  if (localStorage.getItem("gbrReminderOwner")) setupReminders();
 
   renderCalendar();
 
