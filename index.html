@@ -12,7 +12,7 @@
 
   <title>Планёрка</title>
 
-  <link rel="stylesheet" href="style.css?v=20261204-2">
+  <link rel="stylesheet" href="style.css?v=20261204-3">
 </head>
 
 <body>
@@ -267,6 +267,22 @@
 
     <div class="status-list">
 
+      <button type="button" data-status="work">
+        <span aria-hidden="true">●</span>
+        <span>
+          <b>Рабочий день</b>
+          <small>Поставить смену вручную</small>
+        </span>
+      </button>
+
+      <button type="button" data-status="blank">
+        <span aria-hidden="true">○</span>
+        <span>
+          <b>Пустой день</b>
+          <small>Убрать значение шаблона на эту дату</small>
+        </span>
+      </button>
+
       <button data-status="off">
         🏠
         <span>
@@ -339,6 +355,7 @@
     <button
       class="danger-button"
       id="resetDayBtn"
+      hidden
     >
       Удалить личное изменение
     </button>
@@ -521,7 +538,7 @@
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 
 <!-- Наше приложение -->
-<script src="app.js?v=20261204-2"></script>
+<script src="app.js?v=20261204-3"></script>
 
 </body>
 </html>

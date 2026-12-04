@@ -353,6 +353,16 @@ button {
 }
 
 
+.day-cell.status-work.selected {
+  background: #ffdc87;
+  color: #624100;
+}
+
+.day-cell.status-blank.selected {
+  background: transparent;
+  color: #10151e;
+}
+
 .day-cell.other-month {
   background: var(--adjacent-fill, transparent);
   color: #657185;
@@ -846,6 +856,26 @@ button {
 
   text-align: left;
 }
+
+#editDayModal .status-list button {
+  min-height: 44px;
+  padding: 6px 9px;
+  border-inline-start: 5px solid var(--status-accent, #c4ccd7);
+  border-radius: 12px;
+}
+
+.status-list [data-status="work"] { --status-accent: #e9a323; }
+.status-list [data-status="off"] { --status-accent: #70c4e7; }
+.status-list [data-status="short"] { --status-accent: #3677dd; }
+.status-list [data-status="extra"] { --status-accent: #ef5260; }
+.status-list [data-status="vacation"] { --status-accent: #35bcab; }
+.status-list [data-status="sick"] { --status-accent: #de233e; }
+.status-list [data-status="custom"] { --status-accent: #9f7bdc; }
+
+#editDayModal .status-list { gap: 4px; }
+#editDayModal .status-list small { margin-top: 1px; }
+#editDayModal #dayComment { min-height: 52px; }
+#editDayModal #resetDayBtn[hidden] { display: none; }
 
 .status-list button.selected-status {
   border-color:

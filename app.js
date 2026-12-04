@@ -434,6 +434,12 @@ function getStatusText(status) {
 
   const texts = {
 
+    work:
+      "Рабочий день",
+
+    blank:
+      "Пустой день",
+
     off:
       "Выходной",
 
@@ -743,7 +749,9 @@ function renderSelectedDate() {
     );
 
 
-  selectedShiftBadge.textContent = shift === selectedShift
+  const isOwnShift = edit ? ["work", "short", "extra"].includes(edit.status)
+    : shift === selectedShift;
+  selectedShiftBadge.textContent = isOwnShift
     ? shiftRoman[selectedShift] + " смена"
     : "";
 
@@ -1192,6 +1200,9 @@ editDayBtn.addEventListener(
       );
 
 
+    document.getElementById("resetDayBtn").hidden = !edit;
+
+
     if (edit) {
 
       selectedEditStatus =
@@ -1248,6 +1259,7 @@ editDayBtn.addEventListener(
     openModal(
       "editDayModal"
     );
+    document.querySelector("#editDayModal .modal-box").scrollTop = 0;
 
   }
 );
