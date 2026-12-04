@@ -973,6 +973,89 @@ document
   );
 
 
+// Keep normal taps and keyboard behavior; touch gestures reuse the existing controls.
+const calendarGestureArea = calendarGrid.closest(".calendar-card");
+let calendarTouch = null;
+let suppressCalendarClick = false;
+
+function cancelCalendarTouch() {
+  if (calendarTouch) clearTimeout(calendarTouch.timer);
+  calendarTouch = null;
+}
+
+calendarGestureArea.addEventListener("pointerdown", (event) => {
+  if (event.isPrimary) suppressCalendarClick = false;
+  if (event.pointerType !== "touch") return;
+  if (!event.isPrimary) {
+    cancelCalendarTouch();
+    return;
+  }
+
+  const day = event.target.closest(".day-cell");
+  if (event.target.closest("button") && !day) return;
+
+  cancelCalendarTouch();
+  const touch = {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    held: false,
+    timer: null
+  };
+  calendarTouch = touch;
+
+  if (day) {
+    touch.timer = setTimeout(() => {
+      if (calendarTouch !== touch) return;
+      touch.held = true;
+      day.click();
+      suppressCalendarClick = true;
+      editDayBtn.click();
+    }, 500);
+  }
+});
+
+window.addEventListener("pointermove", (event) => {
+  const touch = calendarTouch;
+  if (touch?.id !== event.pointerId || touch.held) return;
+  if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) > 10) {
+    clearTimeout(touch.timer);
+  }
+});
+
+window.addEventListener("pointerup", (event) => {
+  const touch = calendarTouch;
+  if (touch?.id !== event.pointerId) return;
+
+  cancelCalendarTouch();
+  if (touch.held) return;
+  const dx = event.clientX - touch.x;
+  const dy = event.clientY - touch.y;
+  if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    suppressCalendarClick = true;
+    document.getElementById(dx < 0 ? "nextMonth" : "prevMonth").click();
+  }
+});
+
+window.addEventListener("pointercancel", (event) => {
+  if (calendarTouch?.id === event.pointerId) cancelCalendarTouch();
+});
+window.addEventListener("blur", cancelCalendarTouch);
+
+calendarGestureArea.addEventListener("click", (event) => {
+  if (!suppressCalendarClick || event.detail === 0 || !event.target.closest(".day-cell")) return;
+  suppressCalendarClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}, true);
+
+calendarGestureArea.addEventListener("contextmenu", (event) => {
+  if (event.target.closest(".day-cell") && (calendarTouch || suppressCalendarClick)) {
+    event.preventDefault();
+  }
+});
+
+
 monthTitle.addEventListener(
   "click",
   () => {
