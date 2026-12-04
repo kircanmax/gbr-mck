@@ -138,108 +138,6 @@ button {
 
 
 /* =========================
-   СМЕНЫ
-========================= */
-
-.shift-switcher {
-  display: grid;
-
-  grid-template-columns:
-    repeat(4, minmax(0, 1fr));
-
-  gap: 10px;
-
-  background: white;
-
-  padding: 14px;
-
-  border-radius:
-    30px 30px 18px 18px;
-
-  box-shadow:
-    0 10px 30px
-    rgba(18,47,76,.15);
-}
-
-.shift-btn {
-  height: 62px;
-
-  border: 0;
-  border-radius: 22px;
-
-  font-size: 30px;
-  font-weight: 700;
-
-  color: #102044;
-
-  transition:
-    transform .2s,
-    box-shadow .3s,
-    background .3s;
-
-  position: relative;
-}
-
-.shift-btn[data-shift="1"] {
-  background: #ddebff;
-}
-
-.shift-btn[data-shift="2"] {
-  background: #d9f5dd;
-}
-
-.shift-btn[data-shift="3"] {
-  background: #ffe7bd;
-}
-
-.shift-btn[data-shift="4"] {
-  background: #e8dbff;
-}
-
-.shift-btn.active {
-  color: white;
-
-  background:
-    linear-gradient(
-      135deg,
-      #ef202f,
-      #ae111d
-    );
-
-  animation:
-    shiftPulse
-    2.5s
-    ease-in-out
-    infinite;
-}
-
-@keyframes shiftPulse {
-
-  0% {
-    box-shadow:
-      0 0 0 2px #ff7a82,
-      0 0 8px
-      rgba(255,30,50,.35);
-  }
-
-  50% {
-    box-shadow:
-      0 0 0 4px #ffb0b4,
-      0 0 24px
-      rgba(255,30,50,.95);
-  }
-
-  100% {
-    box-shadow:
-      0 0 0 2px #ff7a82,
-      0 0 8px
-      rgba(255,30,50,.35);
-  }
-
-}
-
-
-/* =========================
    КАЛЕНДАРЬ
 ========================= */
 
@@ -248,8 +146,7 @@ button {
   background:
     rgba(255,255,255,.96);
 
-  border-radius:
-    0 0 28px 28px;
+  border-radius: 28px;
 
   padding:
     20px 14px 18px;
@@ -261,40 +158,39 @@ button {
 
 .month-header {
   display: grid;
-
-  grid-template-columns:
-    52px minmax(0, 1fr) 52px;
-
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-
-  margin-bottom: 18px;
+  gap: 4px;
+  margin-bottom: 12px;
 }
 
 .month-arrow {
-  width: 48px;
-  height: 48px;
-
+  -webkit-appearance: none;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
-
   background: #f2f6fb;
-
-  font-size: 42px;
+  font-size: 30px;
   line-height: 1;
-
   color: #172134;
 }
 
 .month-title {
+  -webkit-appearance: none;
+  appearance: none;
   min-width: 0;
-  padding-inline: 0;
+  padding: 0;
   border: 0;
-
   background: transparent;
-
-  font-size: 29px;
+  font-size: clamp(18px, 5.4vw, 29px);
+  line-height: 1.15;
   font-weight: 800;
-
   color: #111827;
 }
 
@@ -322,10 +218,6 @@ button {
 
 .weekend {
   color: #e82b35;
-}
-
-.calendar-grid {
-  min-height: 330px;
 }
 
 .day-cell {
@@ -365,10 +257,6 @@ button {
 
 .day-cell.weekend-day {
   color: #e62b35;
-}
-
-.day-cell.other-month {
-  color: #b7bdc8;
 }
 
 .day-cell.work-day {
@@ -463,6 +351,26 @@ button {
 
   background: #3855d9;
 }
+
+
+.day-cell.other-month {
+  background: var(--adjacent-fill, transparent);
+  color: #657185;
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.other-month.work-day { --adjacent-fill: #fff3d4; }
+.other-month.status-off { --adjacent-fill: #f3f5f7; }
+.other-month.status-short { --adjacent-fill: #fff5dc; }
+.other-month.status-extra { --adjacent-fill: #fce4e7; }
+.other-month.status-vacation { --adjacent-fill: #ddf5f1; }
+.other-month.status-sick { --adjacent-fill: #fcebed; }
+.other-month.status-custom { --adjacent-fill: #f2ecfc; }
+
+.day-cell.other-month.has-comment::after { background: #9daac0; }
+.day-cell.other-month.today { box-shadow: inset 0 0 0 1px #e4a4ab; }
+.day-cell.other-month.selected { box-shadow: inset 0 0 0 1px #8dc8ab; }
 
 
 /* =========================
@@ -576,6 +484,11 @@ button {
   font-weight: 700;
 
   min-height: 34px;
+}
+
+.shift-badge:empty,
+.comment-preview:empty {
+  display: none;
 }
 
 .today-label {
@@ -1022,28 +935,49 @@ button {
    МАЛЕНЬКИЕ ЭКРАНЫ
 ========================= */
 
-@media (max-width: 370px) {
+#settingsShift {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #d5deea;
+  border-radius: 12px;
+  background-color: #f5f8fc;
+  color: #172134;
+  font-size: 16px;
+}
 
-  .brand h1 {
-    font-size: 26px;
+@media (max-width: 430px), (max-height: 740px) {
+  .app {
+    padding: calc(8px + env(safe-area-inset-top)) 12px
+      calc(70px + env(safe-area-inset-bottom));
   }
 
-  .shift-btn {
-    height: 55px;
-  }
+  .top-header { padding: 4px 2px 12px; }
+  .brand { gap: 9px; min-width: 0; }
+  .logo { flex: 0 0 40px; height: 40px; font-size: 29px; }
+  .brand h1 { font-size: 25px; }
+  .brand p { margin-top: 3px; font-size: 12px; }
+  .icon-button { flex: 0 0 44px; height: 44px; font-size: 21px; }
 
-  .month-title {
-    font-size: 23px;
-  }
+  .calendar-card { --calendar-gap: 3px; padding: 8px 10px 10px; border-radius: 20px; }
+  .month-header { margin-bottom: 4px; }
+  .weekdays { font-size: 14px; margin-bottom: 3px; }
+  .weekdays span { padding: 3px 0; }
+  .day-cell { min-height: 44px; font-size: 17px; border-radius: 12px; }
 
-  .calendar-card {
-    --calendar-gap: 2px;
-  }
+  .legend { margin-top: 8px; padding-top: 8px; font-size: 11px; gap: 6px; flex-wrap: wrap; }
+  .legend > div { gap: 4px; }
+  .legend-dot { width: 13px; height: 13px; }
 
-  .day-cell {
-    font-size: 17px;
+  .day-info { margin-top: 8px; padding: 12px; border-radius: 18px; }
+  .day-info h2 { font-size: 18px; margin-bottom: 5px; }
+  .day-info p { margin-block: 6px; }
+  .shift-badge { min-height: 26px; padding: 4px 8px; font-size: 13px; }
+  .day-info .primary-button { min-height: 44px; margin-top: 4px; padding-block: 8px; font-size: 15px; }
+  .quick-actions { margin-top: 8px; }
+  .quick-button { min-height: 44px; padding-block: 8px; }
 
-    min-height: 44px;
-  }
-
+  .bottom-nav { padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  .nav-item { min-height: 44px; justify-content: center; gap: 2px; padding: 2px 0; }
+  .nav-item span { font-size: 21px; }
 }

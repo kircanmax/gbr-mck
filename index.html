@@ -12,7 +12,7 @@
 
   <title>Планёрка</title>
 
-  <link rel="stylesheet" href="style.css?v=20261204-1">
+  <link rel="stylesheet" href="style.css?v=20261204-2">
 </head>
 
 <body>
@@ -30,28 +30,18 @@
       </div>
     </div>
 
-    <button class="icon-button" id="settingsBtn">
+    <button class="icon-button" id="settingsBtn" aria-label="Настройки">
       ⚙
     </button>
 
   </header>
 
 
-  <section class="shift-switcher">
-
-    <button class="shift-btn" data-shift="1">1</button>
-    <button class="shift-btn active" data-shift="2">2</button>
-    <button class="shift-btn" data-shift="3">3</button>
-    <button class="shift-btn" data-shift="4">4</button>
-
-  </section>
-
-
   <main class="calendar-card">
 
     <div class="month-header">
 
-      <button class="month-arrow" id="prevMonth">
+      <button class="month-arrow" id="prevMonth" aria-label="Предыдущий месяц">
         ‹
       </button>
 
@@ -59,7 +49,7 @@
         Сентябрь 2026
       </button>
 
-      <button class="month-arrow" id="nextMonth">
+      <button class="month-arrow" id="nextMonth" aria-label="Следующий месяц">
         ›
       </button>
 
@@ -473,11 +463,14 @@
 
     <div class="settings-block">
 
-      <h3>Моя смена</h3>
+      <h3><label for="settingsShift">Моя смена</label></h3>
 
-      <p id="settingsShiftText">
-        II смена
-      </p>
+      <select id="settingsShift">
+        <option value="1">I смена</option>
+        <option value="2">II смена</option>
+        <option value="3">III смена</option>
+        <option value="4">IV смена</option>
+      </select>
 
     </div>
 
@@ -528,7 +521,7 @@
 <script src="https://st.max.ru/js/max-web-app.js"></script>
 
 <!-- Наше приложение -->
-<script src="app.js?v=20261204-1"></script>
+<script src="app.js?v=20261204-2"></script>
 
 </body>
 </html>

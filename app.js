@@ -113,12 +113,10 @@ const referenceDate =
   );
 
 
-let selectedShift =
-  Number(
-    localStorage.getItem(
-      "gbrSelectedShift"
-    )
-  ) || 2;
+const settingsShift = document.getElementById("settingsShift");
+const savedShift = Number(localStorage.getItem("gbrSelectedShift"));
+let selectedShift = [1, 2, 3, 4].includes(savedShift) ? savedShift : 2;
+settingsShift.value = String(selectedShift);
 
 
 const currentDate =
@@ -463,57 +461,10 @@ function getStatusText(status) {
 
 
 /* =========================================================
-   КНОПКИ СМЕН
-========================================================= */
-
-function renderShiftButtons() {
-
-  document
-    .querySelectorAll(
-      ".shift-btn"
-    )
-    .forEach(
-      button => {
-
-        const shift =
-          Number(
-            button.dataset.shift
-          );
-
-
-        button
-          .classList
-          .toggle(
-            "active",
-            shift ===
-              selectedShift
-          );
-
-      }
-    );
-
-
-  document
-    .getElementById(
-      "settingsShiftText"
-    )
-    .textContent =
-      shiftRoman[
-        selectedShift
-      ] +
-      " смена";
-
-}
-
-
-/* =========================================================
    КАЛЕНДАРЬ
 ========================================================= */
 
 function renderCalendar() {
-
-  renderShiftButtons();
-
 
   monthTitle.textContent =
     monthNames[
@@ -562,9 +513,12 @@ function renderCalendar() {
     );
 
 
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0, 12).getDate();
+  const visibleDays = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
   for (
     let i = 0;
-    i < 42;
+    i < visibleDays;
     i++
   ) {
 
@@ -630,9 +584,8 @@ function renderCalendar() {
 
 
     if (
-      sameMonth &&
-      baseShift ===
-        selectedShift
+      baseShift === selectedShift &&
+      !edit
     ) {
 
       button.classList.add(
@@ -643,6 +596,8 @@ function renderCalendar() {
 
 
     if (edit) {
+
+      if (edit.status === "work") button.classList.add("work-day");
 
       button.classList.add(
         "status-" +
@@ -788,10 +743,9 @@ function renderSelectedDate() {
     );
 
 
-  selectedShiftBadge
-    .textContent =
-    shiftRoman[shift] +
-    " смена";
+  selectedShiftBadge.textContent = shift === selectedShift
+    ? shiftRoman[selectedShift] + " смена"
+    : "";
 
 
   todayLabel.style.display =
@@ -855,20 +809,8 @@ function renderSelectedDate() {
   }
   else {
 
-    selectedDateDescription
-      .textContent =
-      "Работает " +
-      shiftRoman[shift] +
-      " смена";
-
-
-    commentPreview
-      .textContent =
-      "Для выбранной " +
-      shiftRoman[
-        selectedShift
-      ] +
-      " смены это выходной день";
+    selectedDateDescription.textContent = "Выходной по вашему графику";
+    commentPreview.textContent = "";
 
   }
 
@@ -879,38 +821,14 @@ function renderSelectedDate() {
    ВЫБОР СМЕНЫ
 ========================================================= */
 
-document
-  .querySelectorAll(
-    ".shift-btn"
-  )
-  .forEach(
-    button => {
-
-      button.addEventListener(
-        "click",
-        () => {
-
-          selectedShift =
-            Number(
-              button.dataset.shift
-            );
-
-
-          localStorage.setItem(
-            "gbrSelectedShift",
-            selectedShift
-          );
-
-
-          renderCalendar();
-
-          renderSelectedDate();
-
-        }
-      );
-
-    }
-  );
+settingsShift.addEventListener("change", () => {
+  const shift = Number(settingsShift.value);
+  if (![1, 2, 3, 4].includes(shift)) return;
+  selectedShift = shift;
+  localStorage.setItem("gbrSelectedShift", selectedShift);
+  renderCalendar();
+  renderSelectedDate();
+});
 
 
 /* =========================================================
